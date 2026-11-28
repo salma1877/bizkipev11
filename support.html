@@ -10,6 +10,7 @@ body{margin:0;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif;color:#2
 main{max-width:820px;margin:32px auto;padding:28px;background:#fff;border:1px solid #e7e1f3;border-radius:18px}
 a{color:#5b35d5}
 li{margin:8px 0}
+textarea,select,input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d9d2ea;border-radius:10px;margin:6px 0 14px;font:inherit;background:#fff}
 .btn{display:inline-block;margin-top:12px;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600}
 </style>
 </head>
@@ -25,6 +26,30 @@ li{margin:8px 0}
 <li><strong>Email:</strong> <a href="mailto:salmachieng123@gmail.com?subject=BizKipe%20Support%20Request">salmachieng123@gmail.com</a></li>
 </ul>
 <p>I will get back to you as soon as I can. WhatsApp is usually the fastest.</p>
+
+<h2>Send us a message</h2>
+<p>Found a bug, have an idea, or want to tell us what you think? Write it here. Add your WhatsApp number or email only if you would like a reply.</p>
+<form id="msgForm" novalidate>
+<label for="mk"><strong>Type</strong></label>
+<select id="mk" name="kind"><option value="feedback">Feedback</option><option value="bug">Something is broken</option><option value="idea">Idea for BizKipe</option><option value="question">Question</option></select>
+<label for="mm"><strong>Your message</strong></label>
+<textarea id="mm" name="message" rows="5" maxlength="2000" placeholder="Tell us what happened or what you would like"></textarea>
+<label for="mc"><strong>How can we reply? (optional)</strong></label>
+<input id="mc" name="contact" maxlength="120" placeholder="WhatsApp number or email" autocomplete="off">
+<div style="position:absolute;left:-9999px" aria-hidden="true"><input id="mw" name="website" tabindex="-1" autocomplete="off"></div>
+<p id="msgNote" role="status" style="min-height:1.4em;margin:8px 0"></p>
+<button class="btn" type="submit" id="msgBtn" style="border:0;cursor:pointer;font:inherit;font-weight:600">Send message</button>
+</form>
+<script>
+(function(){var f=document.getElementById('msgForm'),n=document.getElementById('msgNote'),b=document.getElementById('msgBtn');
+f.addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('mm').value.trim();
+if(m.length<5){n.style.color='#9c2626';n.textContent='Please write a little more so we can help.';return}
+b.disabled=true;n.style.color='#241d37';n.textContent='Sending...';
+fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:document.getElementById('mk').value,message:m,contact:document.getElementById('mc').value,website:document.getElementById('mw').value,page:'/support'})})
+.then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){
+if(x.ok){f.reset();n.style.color='#116b42';n.textContent='Thank you! Your message was sent.'}else{n.style.color='#9c2626';n.textContent=x.d.error||'Could not send. Please try WhatsApp.'}b.disabled=false})
+.catch(function(){n.style.color='#9c2626';n.textContent='Could not send. Please check your connection or use WhatsApp.';b.disabled=false})});})();
+</script>
 
 <h2>What to include in a support request</h2>
 <ul>
@@ -49,5 +74,6 @@ li{margin:8px 0}
 
 <p style="margin-top:28px;font-size:.92rem">See also: <a href="/about">About</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refund policy</a></p>
 </main>
+<script src="/announce.js" defer></script>
 </body>
 </html>
