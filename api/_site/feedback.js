@@ -1,4 +1,4 @@
-const { json, supabase, clientHash } = require('./_lib');
+const { json, supabase, clientHash } = require('../_lib');
 
 // Best-effort throttle per server instance: 5 messages per address per 10 minutes.
 const hits = new Map();

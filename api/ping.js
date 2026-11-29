@@ -1,4 +1,8 @@
 const { json, supabase } = require('./_lib');
+// Vercel's free plan allows only 12 serverless functions, so the public announcement (GET)
+// and the Support-page message form (POST with a message) share this one endpoint.
+const announcement = require('./_site/public-announcement');
+const feedback = require('./_site/feedback');
 
 // Best-effort throttle per server instance: a single address can send at most 40 signals a minute.
 const hits = new Map();
@@ -12,6 +16,8 @@ function throttled(ip) {
 }
 
 module.exports = async function handler(req, res) {
+  if (req.method === 'GET') return announcement(req, res);
+  if (req.method === 'POST' && req.body && typeof req.body === 'object' && 'message' in req.body) return feedback(req, res);
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   const origin = String(req.headers.origin || '');
   if (origin) {

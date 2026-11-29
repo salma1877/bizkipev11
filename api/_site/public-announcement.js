@@ -1,4 +1,4 @@
-const { supabase } = require('./_lib');
+const { supabase } = require('../_lib');
 
 // Public: returns the live site announcement (or none). Cached briefly at the edge.
 module.exports = async function handler(req, res) {

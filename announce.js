@@ -4,7 +4,7 @@
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function safeLink(u) { return typeof u === 'string' && (/^\/(?!\/)/.test(u) || /^https:\/\//i.test(u)); }
   var xhr;
-  try { xhr = fetch('/api/announcement', { headers: { Accept: 'application/json' } }); } catch (e) { return; }
+  try { xhr = fetch('/api/ping', { headers: { Accept: 'application/json' } }); } catch (e) { return; }
   xhr.then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var a = d && d.announcement;
     if (!a || !a.message || document.getElementById('siteAnnouncement')) return;

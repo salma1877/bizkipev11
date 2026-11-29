@@ -45,7 +45,7 @@ textarea,select,input{width:100%;box-sizing:border-box;padding:11px;border:1px s
 f.addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('mm').value.trim();
 if(m.length<5){n.style.color='#9c2626';n.textContent='Please write a little more so we can help.';return}
 b.disabled=true;n.style.color='#241d37';n.textContent='Sending...';
-fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:document.getElementById('mk').value,message:m,contact:document.getElementById('mc').value,website:document.getElementById('mw').value,page:'/support'})})
+fetch('/api/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:document.getElementById('mk').value,message:m,contact:document.getElementById('mc').value,website:document.getElementById('mw').value,page:'/support'})})
 .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){
 if(x.ok){f.reset();n.style.color='#116b42';n.textContent='Thank you! Your message was sent.'}else{n.style.color='#9c2626';n.textContent=x.d.error||'Could not send. Please try WhatsApp.'}b.disabled=false})
 .catch(function(){n.style.color='#9c2626';n.textContent='Could not send. Please check your connection or use WhatsApp.';b.disabled=false})});})();
