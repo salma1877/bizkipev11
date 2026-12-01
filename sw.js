@@ -1,13 +1,14 @@
 /* BizKipe service worker: installable app + offline invoice builder.
-   Caches only PUBLIC pages and files (home/builder, about, guides, support, scripts, icons).
-   It never stores sign-in data, dashboard pages, admin, orders or any /api/ response. */
-const CACHE = 'bizkipe-shell-v2';
+   Caches only PUBLIC pages and files (home/builder, dashboard page shell, about, guides, scripts, icons).
+   Page shells contain no personal data. It never stores admin, orders, payments or any /api/ response.
+   A signed-in user's own dashboard data is kept separately by offline-sync.js (IndexedDB), not here. */
+const CACHE = 'bizkipe-shell-v3';
 const NET_TIMEOUT = 4000; // on a weak connection, fall back to the saved copy after 4 seconds
 
-const PAGES = ['/', '/about', '/guides', '/support', '/privacy', '/terms', '/refunds',
+const PAGES = ['/', '/dashboard', '/about', '/guides', '/support', '/privacy', '/terms', '/refunds',
   '/guide/how-to-make-an-invoice-in-kenya', '/guide/how-to-write-a-quotation-in-kenya', '/guide/how-to-get-paid-on-time-in-kenya'];
 const FILES = ['/offline.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png',
-  '/logo.svg', '/favicon.svg', '/favicon.ico', '/supabase-config.js', '/announce.js', '/install.js', '/visit.js', '/offline.js'];
+  '/logo.svg', '/favicon.svg', '/favicon.ico', '/supabase-config.js', '/announce.js', '/install.js', '/visit.js', '/offline.js', '/offline-sync.js'];
 const CDN = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'];
 const CACHEABLE = new Set([...PAGES, ...FILES]);
 
@@ -76,7 +77,7 @@ self.addEventListener('fetch', (e) => {
   const path = norm(url.pathname);
   if (req.mode === 'navigate') {
     if (CACHEABLE.has(path)) e.respondWith(networkFirst(req, path, true));
-    else e.respondWith(fetch(req).catch(() => caches.match('/offline.html')));   // dashboard, admin, orders: always live
+    else e.respondWith(fetch(req).catch(() => caches.match('/offline.html')));   // admin, orders, payments: always live
     return;
   }
   if (CACHEABLE.has(url.pathname)) e.respondWith(networkFirst(req, url.pathname, false));
