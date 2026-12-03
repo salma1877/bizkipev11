@@ -14,7 +14,8 @@ const TABLES = [
   ['site_visitors', 'Visitor counts', 'v6.5'],
   ['admin_activity', 'Admin activity log', 'v6.6'],
   ['site_announcement', 'Announcement banner', 'v6.7'],
-  ['feedback_messages', 'Messages inbox', 'v6.7']
+  ['feedback_messages', 'Messages inbox', 'v6.7'],
+  ['push_subscriptions', 'Phone reminders', 'v6.8']
 ];
 
 function withTimeout(promise, ms) {
@@ -41,6 +42,9 @@ module.exports = async function handler(req, res) {
   checks.push({ id: 'env', label: 'Server settings', status: missing.length ? 'problem' : 'ok', detail: missing.length ? 'Missing in Vercel: ' + missing.join(', ') : 'All required settings are present.', ms: 0 });
   const mmiss = MPESA.filter((k) => !env[k]);
   checks.push({ id: 'mpesa_env', label: 'M-Pesa settings', status: mmiss.length ? 'warning' : 'ok', detail: mmiss.length ? 'Not set yet: ' + mmiss.join(', ') : 'M-Pesa settings are present (' + (env.DARAJA_ENV === 'production' ? 'live' : 'sandbox/test') + ' mode).', ms: 0 });
+
+  const pmiss = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'CRON_SECRET'].filter((k) => !env[k]);
+  checks.push({ id: 'push_env', label: 'Phone reminder settings', status: pmiss.length ? 'warning' : 'ok', detail: pmiss.length ? 'Not set yet: ' + pmiss.join(', ') : 'Reminder keys are present.', ms: 0 });
 
   const dbReady = !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY);
   if (dbReady) {

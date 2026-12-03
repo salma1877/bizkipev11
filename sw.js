@@ -82,3 +82,27 @@ self.addEventListener('fetch', (e) => {
   }
   if (CACHEABLE.has(url.pathname)) e.respondWith(networkFirst(req, url.pathname, false));
 });
+
+// ---- Phone reminders (web push). The server sends a small JSON message; we show it as a notification.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  const title = String(d.title || 'BizKipe').slice(0, 80);
+  const url = typeof d.url === 'string' && /^\/(?!\/)/.test(d.url) ? d.url : '/dashboard';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: String(d.body || '').slice(0, 200), icon: '/icon-192.png', badge: '/icon-192.png',
+    tag: String(d.tag || 'bizkipe').slice(0, 40), data: { url }
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/dashboard';
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      if (new URL(c.url).origin === self.location.origin) { try { await c.focus(); if ('navigate' in c) await c.navigate(url); return; } catch (err) {} }
+    }
+    await self.clients.openWindow(url);
+  })());
+});

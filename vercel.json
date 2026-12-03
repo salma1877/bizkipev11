@@ -44,5 +44,11 @@
       ]
     }
   ],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "crons": [
+    {
+      "path": "/api/admin/site?part=cron",
+      "schedule": "0 5 * * *"
+    }
+  ]
 }
