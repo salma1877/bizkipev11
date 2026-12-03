@@ -60,8 +60,23 @@
     return null;
   }
 
+  // Ask the browser not to delete our saved data when the phone runs low on space. Quiet, once per visit.
+  var persistAsked = false;
+  function keepSafe() {
+    if (persistAsked) return;
+    persistAsked = true;
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        (navigator.storage.persisted ? navigator.storage.persisted() : Promise.resolve(false)).then(function (yes) {
+          if (!yes) navigator.storage.persist().catch(function () {});
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
   // ---- dashboard copy (read-only offline view)
   function cacheSet(uid, data) {
+    keepSafe();
     return tx('kv', 'readwrite', function (s) { return s.put({ uid: uid, savedAt: Date.now(), data: data }, 'dashboard'); });
   }
   function cacheGet() { return tx('kv', 'readonly', function (s) { return s.get('dashboard'); }); }
@@ -77,7 +92,7 @@
   }
 
   // ---- queue of documents saved offline
-  function queuePut(item) { return tx('queue', 'readwrite', function (s) { return s.put(item); }); }
+  function queuePut(item) { keepSafe(); return tx('queue', 'readwrite', function (s) { return s.put(item); }); }
   function queueRemove(qid) { return tx('queue', 'readwrite', function (s) { return s.delete(qid); }); }
   function queueList() { return tx('queue', 'readonly', function (s) { return s.getAll(); }).then(function (r) { return Array.isArray(r) ? r : []; }); }
   function pendingCount(uid) { return queueList().then(function (l) { return l.filter(function (i) { return !uid || i.user_id === uid; }).length; }); }
@@ -119,6 +134,6 @@
     uuid: uuid, isNetworkError: isNetworkError, storedSession: storedSession,
     cacheSet: cacheSet, cacheGet: cacheGet, cacheClear: cacheClear, cachedRecord: cachedRecord,
     queuePut: queuePut, queueRemove: queueRemove, queueList: queueList, pendingCount: pendingCount,
-    pushItem: pushItem, flush: flush
+    pushItem: pushItem, flush: flush, keepSafe: keepSafe
   };
 })();
