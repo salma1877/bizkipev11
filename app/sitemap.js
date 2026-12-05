@@ -1,5 +1,5 @@
 export default function sitemap() {
-  const baseUrl = 'https://bizkipev11.vercel.app'
+  const baseUrl = 'https://bizkipe.co.ke'
   return [
     { url: baseUrl },
     { url: baseUrl + '/premium' },

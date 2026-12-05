@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://bizkipev11.vercel.app/sitemap.xml
+Sitemap: https://bizkipe.co.ke/sitemap.xml
