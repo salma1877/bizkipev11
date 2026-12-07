@@ -15,7 +15,8 @@ const TABLES = [
   ['admin_activity', 'Admin activity log', 'v6.6'],
   ['site_announcement', 'Announcement banner', 'v6.7'],
   ['feedback_messages', 'Messages inbox', 'v6.7'],
-  ['push_subscriptions', 'Phone reminders', 'v6.8']
+  ['push_subscriptions', 'Phone reminders', 'v6.8'],
+  ['bizkipe_payment_claims', 'Payment notices', 'v6.9']
 ];
 
 function withTimeout(promise, ms) {
